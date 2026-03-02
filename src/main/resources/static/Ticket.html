@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Bus Seat Booking</title>
+
+<style>
+body {
+    font-family: Arial;
+    background:#f4f6f8;
+    padding:30px;
+}
+
+.box {
+    background:#fff;
+    padding:20px;
+    max-width:900px;
+    margin:auto;
+    margin-bottom:25px;
+    border-radius:6px;
+}
+
+.row {
+    display:flex;
+    gap:15px;
+    margin-bottom:15px;
+}
+
+select,input,button {
+    padding:10px;
+    width:100%;
+}
+
+button {
+    background:#007bff;
+    color:white;
+    border:none;
+    cursor:pointer;
+}
+button:hover {
+    background:#0056b3;
+}
+
+.seat-grid {
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:12px;
+    margin-top:20px;
+}
+
+.seat {
+    padding:15px;
+    background:#e0e0e0;
+    text-align:center;
+    border-radius:5px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.seat.selected {
+    background:#28a745;
+    color:white;
+}
+
+.seat.booked {
+    background:#dc3545;
+    color:white;
+    cursor:not-allowed;
+}
+
+.seat[data-locked-gender="FEMALE"] {
+    border:3px solid pink;
+}
+
+.gender-box {
+    display:flex;
+    justify-content:center;
+    gap:25px;
+    margin-top:15px;
+}
+</style>
+</head>
+
+<body>
+
+<h2 style="text-align:center;">Bus Seat Booking</h2>
+
+<!-- SEARCH -->
+<div class="box">
+    <div class="row">
+        <select id="fromPlace">
+            <option value="">From</option>
+            <option>Hyderabad</option>
+            <option>Karimnagar</option>
+			<option>Rajanna Sircilla</option>
+			<option>Siddipet</option>
+			<option>Warangal</option>
+			<option>Husnabad</option>
+			<option>Vemulavada</option>
+			<option>Moosapet</option>
+			
+        </select>
+
+        <select id="toPlace">
+            <option value="">To</option>
+            <option>Hyderabad</option>
+            <option>Karimnagar</option>
+			<option>Rajanna Sircilla</option>
+			<option>Siddipet</option>
+			<option>Warangal</option>
+			<option>Husnabad</option>
+			<option>Vemulavada</option>
+			<option>Moosapet</option>
+        </select>
+    </div>
+
+    <input type="date" id="travelDate">
+    <button onclick="searchBuses()">Search Buses</button>
+</div>
+
+<!-- BUS LIST -->
+<div class="box">
+<table id="busTable" style="display:none;">
+<thead>
+<tr>
+    <th>Bus Number</th>
+    <th>Action</th>
+</tr>
+</thead>
+<tbody id="busResults"></tbody>
+</table>
+</div>
+
+<!-- SEATS -->
+<div class="box" id="seatBox" style="display:none;">
+<h3 style="text-align:center;">Select Gender</h3>
+
+<div class="gender-box">
+    <label><input type="checkbox" id="male" onclick="selectGender('MALE')"> Male</label>
+    <label><input type="checkbox" id="female" onclick="selectGender('FEMALE')"> Female</label>
+    <label><input type="checkbox" id="other" onclick="selectGender('OTHER')"> Other</label>
+</div>
+
+<div class="seat-grid" id="seatGrid"></div>
+
+<button onclick="bookSeats()">Book Seats</button>
+</div>
+
+<script>
+const busApi = "http://localhost:8080/api/Buses";
+const bookingApi = "http://localhost:8080/api/bookSeats";
+const bookedSeatApi = "http://localhost:8080/api/bookedSeats";
+
+let selectedBusNo = "";
+let travelDate = "";
+let selectedGender = null;
+let selectedSeats = [];
+let seatGenderMap = {};
+
+/* ================= SEARCH ================= */
+function searchBuses() {
+    const from = document.getElementById("fromPlace").value;
+    const to = document.getElementById("toPlace").value;
+    travelDate = document.getElementById("travelDate").value;
+
+    if (!from || !to || !travelDate) {
+        alert("Please select From, To and Date");
+        return;
+    }
+
+    fetch(busApi)
+        .then(res => res.json())
+        .then(data => {
+
+            busResults.innerHTML = "";
+            let found = false;
+
+            data.forEach(bus => {
+
+                // ✅ FILTER BY ROUTE
+                if (bus.route === `${from} to ${to}`) {
+                    found = true;
+
+                    busResults.innerHTML += `
+                        <tr>
+                            <td>${bus.busNo}</td>
+                            <td>
+                                <button onclick="openSeats('${bus.busNo}')">
+                                    View Seats
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }
+            });
+
+            if (!found) {
+                busResults.innerHTML = `
+                    <tr>
+                        <td colspan="2">No buses available for selected route</td>
+                    </tr>
+                `;
+            }
+
+            busTable.style.display = "table";
+        });
+}
+
+/* ================= OPEN SEATS ================= */
+function openSeats(busNo) {
+    selectedBusNo = busNo;
+    selectedSeats = [];
+    seatGenderMap = {};
+    selectedGender = null;
+
+    male.checked = female.checked = other.checked = false;
+    seatGrid.innerHTML = "";
+
+    fetch(`${bookedSeatApi}/${busNo}/${travelDate}`)
+        .then(res => res.json())
+        .then(bookedSeats => {
+
+            for (let i = 1; i <= 32; i++) {
+                const seat = document.createElement("div");
+                seat.className = "seat";
+                seat.innerText = i;
+                seat.dataset.seatNo = i;
+
+                // ✅ CORRECT BOOKED CHECK
+                if (bookedSeats.includes(i)) {
+                    seat.classList.add("booked");   // 🔴 RED
+                    seat.onclick = null;
+                } else {
+                    seat.onclick = () => toggleSeat(seat, i);
+                }
+
+                seatGrid.appendChild(seat);
+            }
+
+            seatBox.style.display = "block";
+        });
+}
+
+
+/* ================= GENDER ================= */
+function selectGender(gender) {
+    selectedGender = gender;
+    male.checked = gender === "MALE";
+    female.checked = gender === "FEMALE";
+    other.checked = gender === "OTHER";
+}
+
+/* ================= TOGGLE SEAT ================= */
+function toggleSeat(seat, seatNo) {
+
+    if (!selectedGender) {
+        alert("Select gender first");
+        return;
+    }
+
+    if (seat.dataset.lockedGender &&
+        seat.dataset.lockedGender !== selectedGender) {
+        alert("This seat is reserved for FEMALE only");
+        return;
+    }
+
+    if (seat.classList.contains("selected")) {
+        seat.classList.remove("selected");
+        delete seatGenderMap[seatNo];
+        selectedSeats = selectedSeats.filter(s => s !== seatNo);
+        unlockAdjacent(seatNo);
+        return;
+    }
+
+    seat.classList.add("selected");
+    seatGenderMap[seatNo] = selectedGender;
+    selectedSeats.push(seatNo);
+
+    if (selectedGender === "FEMALE") {
+        lockAdjacentSeatsForFemale(seatNo);
+    }
+}
+
+/* ================= FEMALE ADJACENT RULE ================= */
+function lockAdjacentSeatsForFemale(no) {
+    adjacent(no).forEach(a => {
+        const s = document.querySelector(`.seat[data-seat-no='${a}']`);
+        if (s && !s.classList.contains("booked")) {
+            s.dataset.lockedGender = "FEMALE";
+        }
+    });
+}
+
+function unlockAdjacent(no) {
+    adjacent(no).forEach(a => {
+        const s = document.querySelector(`.seat[data-seat-no='${a}']`);
+        if (s && !seatGenderMap[a]) {
+            delete s.dataset.lockedGender;
+        }
+    });
+}
+
+function adjacent(n) {
+    const a = [];
+    if (n % 4 !== 1) a.push(n - 1);
+    if (n % 4 !== 0) a.push(n + 1);
+    return a;
+}
+
+/* ================= BOOK ================= */
+function bookSeats() {
+    if (selectedSeats.length === 0) {
+        alert("Select seats");
+        return;
+    }
+
+    const payload = selectedSeats.map(s => ({
+        busNo: selectedBusNo,
+        seatNo: s,
+        gender: seatGenderMap[s],
+        travelDate: travelDate
+    }));
+
+    fetch(bookingApi, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)   // ✅ FIXED
+    })
+    .then(res => res.text())
+    .then(msg => {
+        alert(msg);
+        seatBox.style.display = "none";
+    });
+}
+</script>
+
+</body>
+</html>
+

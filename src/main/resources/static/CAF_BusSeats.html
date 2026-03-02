@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Select Seats</title>
+
+<style>
+	body {
+		margin: 0;
+		font-family: Arial;
+	    background:
+	      url("/images/Bus12.jpg") no-repeat center center fixed;
+	    background-size: cover;
+	}
+
+
+.header { background:#d84e55; color:white; padding:15px; text-align:center; font-size:20px; }
+
+.container {
+    width: 420px;        
+    background:white;
+    padding: 20px;
+    border-radius: 30px;
+}
+
+
+.gender-box {
+    display:flex;
+    justify-content:center;
+    gap:20px;
+    margin-bottom:15px;
+}
+
+
+
+.seat-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 45px);
+    gap: 12px;
+    justify-content: center;
+}
+
+.seat {
+    width: 45px;
+    height: 45px;
+    background: #e0e0e0;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 11px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.seat.selected { background:#28a745; color:white; }
+.seat.booked { background:#dc3545; color:white; cursor:not-allowed; }
+.seat.locked { border:3px solid pink; cursor:not-allowed; }
+
+.seat.driver {
+    background: black;
+    color: white;
+    cursor: not-allowed;
+}
+
+
+button {
+    margin-top:20px;
+    width:100%;
+    padding:12px;
+    background:#007bff;
+    color:white;
+    border:none;
+}
+/* MAIN ROW LAYOUT */
+.main-layout {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 25px;
+    margin-top: 20px;
+}
+
+/* BOARDING BOX */
+.boarding-outside {
+    width: 260px;
+    background: white;
+    padding: 18px;
+    border-radius: 20px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+}
+
+.boarding-outside h3 {
+    text-align: center;
+    color: #d84e55;
+    margin-bottom: 15px;
+}
+
+.boarding-outside label {
+    font-weight: bold;
+    margin-top: 10px;
+    display: block;
+}
+
+.boarding-outside select {
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+
+
+
+
+
+</style>
+</head>
+
+<body>
+
+<div class="header">Select Seats</div>
+
+<div class="main-layout">
+
+    <!-- LEFT: SEATS BOX -->
+    <div class="container">
+
+        <div class="gender-box">
+            <label><input type="radio" name="gender" onclick="setGender('MALE')"> Male</label>
+            <label><input type="radio" name="gender" onclick="setGender('FEMALE')"> Female</label>
+            <label><input type="radio" name="gender" onclick="setGender('OTHER')"> Other</label>
+        </div>
+
+        <div class="seat-grid" id="seatGrid"></div>
+
+        <div style="display:flex;gap:15px;margin-top:15px;">
+            <div><span style="background:#e0e0e0;padding:6px;"></span> Available</div>
+            <div><span style="background:#28a745;padding:6px;"></span> Selected</div>
+            <div><span style="background:#dc3545;padding:6px;"></span> Booked</div>
+            <div><span style="border:3px solid pink;padding:6px;"></span> Female Only</div>
+        </div>
+
+    </div>
+
+    <!-- RIGHT: BOARDING BOX -->
+    <div id="boardingSection" class="boarding-outside" style="display:none;">
+        <h3>Boarding & Dropping</h3>
+
+        <label>Boarding Point</label>
+        <select id="boardingPoint">
+            <option value="">Select Boarding Point</option>
+        </select>
+
+        <label>Dropping Point</label>
+        <select id="droppingPoint">
+            <option value="">Select Dropping Point</option>
+        </select>
+		
+		<button onclick="continueBooking()">Proceed &#8594</button>
+    </div>
+
+</div>
+
+
+<script>
+	
+
+
+const bookedSeatApi = "http://localhost:8080/api/bookings/bookedSeats";
+const busApi = "http://localhost:8080/api/Buses";
+let seatPrice = 0;
+
+
+
+const busNo = localStorage.getItem("selectedBus");
+const travelDate = localStorage.getItem("travelDate");
+const from = localStorage.getItem("fromPlace");
+const to = localStorage.getItem("toPlace");
+
+
+
+
+
+const boardingPointsByRoute = {
+    "Hyderabad to Karimnagar": [
+        "Miyapur",
+        "Kukatpally",
+        "Ameerpet",
+        "Secunderabad"
+    ],
+    "Hyderabad to Rajanna Sircilla": [
+        "LB Nagar",
+        "Uppal",
+        "Ghatkesar"
+    ]
+};
+
+const droppingPointsByRoute = {
+    "Hyderabad to Karimnagar": [
+        "Jagtial",
+        "Karimnagar Bus Stand"
+    ],
+    "Hyderabad to Rajanna Sircilla": [
+        "Vemulawada",
+        "Sircilla Bus Stand"
+    ]
+};
+
+
+let selectedGender = null;
+let selectedSeats = [];
+let seatGenderMap = {};
+
+
+
+const routeKey = `${from} to ${to}`;
+const boarding = boardingPointsByRoute[routeKey] || [];
+const dropping = droppingPointsByRoute[routeKey] || [];
+
+if (!busNo || !travelDate || !from || !to) {
+    alert("Invalid navigation");
+    window.location.href = "CAF_Bus.html";
+}
+
+/* ✅ date format check */
+if (!/^\d{4}-\d{2}-\d{2}$/.test(travelDate)) {
+    alert("Invalid travel date format");
+    window.location.href = "CAF_Bus.html";
+}
+
+
+fetch(busApi)
+.then(res => res.json())
+.then(buses => {
+    const bus = buses.find(b => b.busNo === busNo);
+    if (!bus) throw new Error("Bus not found");
+
+    seatPrice = bus.ticketPrice;
+
+    return fetch(`${bookedSeatApi}/${busNo}/${travelDate}`);
+})
+.then(res => res.json())
+.then(bookedSeats => renderSeats(bookedSeats))
+.catch(err => {
+    console.error(err);
+    alert("Failed to load seats");
+});
+
+function loadBoardingDropping() {
+
+    const boardingSelect = document.getElementById("boardingPoint");
+    const droppingSelect = document.getElementById("droppingPoint");
+
+    boardingSelect.innerHTML = `<option value="">Select Boarding Point</option>`;
+    droppingSelect.innerHTML = `<option value="">Select Dropping Point</option>`;
+
+    (boardingPointsByRoute[routeKey] || []).forEach(p => {
+        boardingSelect.innerHTML += `<option>${p}</option>`;
+    });
+
+    (droppingPointsByRoute[routeKey] || []).forEach(p => {
+        droppingSelect.innerHTML += `<option>${p}</option>`;
+    });
+}
+
+
+function renderSeats(bookedSeats) {
+
+    const grid = document.getElementById("seatGrid");
+    grid.innerHTML = "";
+
+    /* ✅ Pre-compute maps */
+    const bookedSeatMap = {};
+    const femaleSeats = [];
+
+    bookedSeats.forEach(b => {
+        bookedSeatMap[b.seatNo] = b;
+        if (b.gender === "FEMALE") {
+            femaleSeats.push(b.seatNo);
+        }
+    });
+
+	let seatNo = 1;
+
+	/* Driver seat */
+	// push empty cells so driver comes on right
+	for (let i = 0; i < 4; i++) {
+	    grid.appendChild(document.createElement("div"));
+	}
+
+	const driver = document.createElement("div");
+	driver.className = "seat driver";
+	driver.innerText = "Driver";
+	grid.appendChild(driver);
+
+
+	while (seatNo <= 32) {
+
+	    /* Left side seats */
+	    for (let i = 0; i < 2; i++) {
+	        createSeat(seatNo++);
+	    }
+
+	    /* Aisle */
+	    const aisle = document.createElement("div");
+	    aisle.className = "aisle";
+	    grid.appendChild(aisle);
+
+	    /* Right side seats */
+	    for (let i = 0; i < 2; i++) {
+	        createSeat(seatNo++);
+	    }
+	}
+ 
+	
+	function createSeat(no) {
+
+	    if (no > 32) return;
+
+	    const seat = document.createElement("div");
+	    seat.className = "seat";
+		seat.innerHTML = `
+		    <div style="font-size:12px;">&#8377;${seatPrice}</div>
+		`;
+
+
+	    if (bookedSeatMap[no]) {
+	        seat.classList.add("booked");
+	    }
+	    else if (isAdjacentFemale(no, femaleSeats)) {
+	        seat.classList.add("locked");
+	        seat.onclick = () => {
+	            if (selectedGender === "MALE") {
+	                alert("Seat reserved for Female passengers");
+	            } else {
+	                toggleSeat(seat, no);
+	            }
+	        };
+	    }
+	    else {
+	        seat.onclick = () => toggleSeat(seat, no);
+	    }
+
+	    grid.appendChild(seat);
+	}
+}
+
+
+function isAdjacentFemale(seatNo, femaleSeats) {
+    return femaleSeats.includes(seatNo - 1) ||
+           femaleSeats.includes(seatNo + 1);
+}
+function isAdjacentFemale(seatNo, femaleSeats) {
+    // If seat is odd, its pair is seatNo+1
+    if (seatNo % 2 === 1) {
+        return femaleSeats.includes(seatNo + 1);
+    }
+    // If seat is even, its pair is seatNo-1
+    else {
+        return femaleSeats.includes(seatNo - 1);
+    }
+}
+
+function setGender(g) {
+    selectedGender = g;
+}
+
+function toggleSeat(seat, no) {
+
+    if (!selectedGender) {
+        alert("Select gender first");
+        return;
+    }
+
+    if (seat.classList.contains("selected")) {
+        seat.classList.remove("selected");
+        selectedSeats = selectedSeats.filter(s => s !== no);
+        delete seatGenderMap[no];
+    } else {
+        seat.classList.add("selected");
+        selectedSeats.push(no);
+        seatGenderMap[no] = selectedGender;
+    }
+	
+	// Show boarding & dropping after seat selection
+	const section = document.getElementById("boardingSection");
+	if (selectedSeats.length > 0) {
+	    section.style.display = "block";
+	    loadBoardingDropping();
+	} else {
+	    section.style.display = "none";
+	}
+
+}
+
+function continueBooking() {
+
+    if (selectedSeats.length === 0) {
+        alert("Select seats");
+        return;
+    }
+
+    const boarding = document.getElementById("boardingPoint").value;
+    const dropping = document.getElementById("droppingPoint").value;
+
+    if (!boarding || !dropping) {
+        alert("Please select Boarding and Dropping points");
+        return;
+    }
+
+    // ✅ CALCULATE TOTAL PRICE HERE
+    const totalPrice = selectedSeats.length * seatPrice;
+
+    // ✅ STORE EVERYTHING NEEDED FOR PAYMENT
+    localStorage.setItem("selectedSeats", JSON.stringify(selectedSeats));
+    localStorage.setItem("seatGenderMap", JSON.stringify(seatGenderMap));
+    localStorage.setItem("boardingPoint", boarding);
+    localStorage.setItem("droppingPoint", dropping);
+    localStorage.setItem("seatPrice", seatPrice);
+    localStorage.setItem("totalPrice", totalPrice);
+	localStorage.setItem("fromLocation", from); 
+	localStorage.setItem("toLocation", to);
+
+    // ✅ GO TO PAYMENT PAGE
+    window.location.href = "CAF_PassengerDetails.html";
+}
+
+
+
+
+</script>
+
+
+
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Login - CAF Bus Booking</title>
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background:
+        linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)),
+        url("/images/Bus.jpg.jpg") no-repeat center center fixed;
+    background-size: cover;
+}
+.header {
+    background:#d84e55;
+    padding:15px;
+    color:white;
+    text-align:center;
+    font-size:22px;
+}
+.login-container {
+    width: 100%;
+    height: calc(100vh - 60px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.login-card {
+    background: white;
+    width: 350px;
+    padding: 25px;
+    border-radius: 6px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+}
+.login-card h3 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+.login-card input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+}
+.login-card button {
+    width: 100%;
+    padding: 12px;
+    background: #d84e55;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+}
+.login-card button:hover {
+    background: #c63d44;
+}
+.signup {
+    margin-top: 15px;
+    text-align: center;
+}
+.signup a {
+    color: #d84e55;
+    text-decoration: underline;
+    cursor: pointer;
+}
+</style>
+</head>
+<body>
+<div class="header">CAF Bus Booking</div>
+<div class="login-container">
+    <div class="login-card">
+        <h3>Login</h3>
+        <input type="text" placeholder="Email" id="email">
+        <input type="password" placeholder="Password" id="password">
+        <button onclick="login()">Login</button>
+        <div class="signup">
+            <a onclick="goSignup()">Sign Up</a>
+        </div>
+    </div>
+</div>
+<script>
+const loginApi = "http://localhost:8080/api/login/signin";
+
+function login() {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value.trim();
+
+    if (!email || !password) {
+        alert("Please enter Email and Password");
+        return;
+    }
+
+    fetch(loginApi, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: email, password }) // backend expects "username"
+    })
+    .then(res => {
+        if (!res.ok) return res.text().then(t => { throw new Error(t); });
+        return res.text();
+    })
+    .then(() => {
+        alert("Login Successful");
+        localStorage.setItem("email", email); // ✅ store email under 'email'
+        window.location.href = "CAF_MyBookings.html";
+    })
+    .catch(err => {
+        alert(err.message || "Invalid Email or Password");
+    });
+}
+
+function goSignup() {
+    window.location.href = "CAF_SignUp.html";
+}
+</script>
+</body>
+</html>

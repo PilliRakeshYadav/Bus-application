@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Customer Details</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f2f2;
+        }
+
+        .container {
+            width: 450px;
+            margin: 60px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Customer Details</h2>
+
+    <label>Customer Name</label>
+    <input type="text" id="customerName" placeholder="Enter customer name">
+
+    <label>Gender</label>
+    <select id="gender">
+        <option value="">Select Gender</option>
+        <option value="MALE">Male</option>
+        <option value="FEMALE">Female</option>
+        <option value="OTHER">Other</option>
+    </select>
+
+    <label>Mobile Number</label>
+    <input type="tel" id="mobileNumber" placeholder="Enter mobile number" maxlength="10">
+
+    <button onclick="saveCustomer()">Save Customer Details</button>
+</div>
+
+<script>
+const apiUrl = "http://localhost:8080/api/customerDetails";
+
+function saveCustomer() {
+
+    const customer = {
+        customerName: document.getElementById("customerName").value.trim(),
+        gender: document.getElementById("gender").value,
+        mobileNo: document.getElementById("mobileNumber").value.trim()
+    };
+
+    // 🔐 Validation
+    if (!customer.customerName || !customer.gender || !customer.mobileNo) {
+        alert("Please fill all fields");
+        return;
+    }
+
+    if (!/^[0-9]{10}$/.test(customer.mobileNo)) {
+        alert("Mobile number must be exactly 10 digits");
+        return;
+    }
+
+    // 🚀 API Call
+    fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(customer)
+    })
+    .then(res => {
+        if (!res.ok) {
+            throw new Error("Failed to save");
+        }
+        return res.text();
+    })
+    .then(() => {
+        alert("Customer details saved successfully");
+        clearForm();
+    })
+    .catch(err => {
+        console.error(err);
+        alert("Error saving customer details");
+    });
+}
+
+function clearForm() {
+    document.getElementById("customerName").value = "";
+    document.getElementById("gender").value = "";
+    document.getElementById("mobileNumber").value = "";
+}
+</script>
+
+</body>
+</html>

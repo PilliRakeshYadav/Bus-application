@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Bus Registration</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background:
+        url("/images/Bus7.jpg") no-repeat center center fixed;
+    background-size: cover;
+}
+.header {
+    background:#d84e55;
+    padding:15px;
+    color:white;
+    text-align:center;
+    font-size:22px;
+}
+.container {
+    padding:20px;
+}
+label {
+    color: black;
+    font-weight: bold;
+}
+input, select, button {
+    padding: 8px;
+    margin: 5px;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background:white;
+}
+th, td {
+    border: 1px solid black;
+    padding: 8px;
+    text-align: center;
+}
+th {
+    background-color: #e6e6e6;
+}
+button {
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">CAF Bus Booking</div>
+
+<div class="container">
+
+<h2>Bus Registration</h2>
+
+<input type="hidden" id="busId">
+<label>Bus No:</label>
+<input type="text" id="busNo" placeholder="Bus Number">
+
+<label>From:</label>
+<select id="fromPlace">
+    <option value="">Select</option>
+    <option>Hyderabad</option>
+    <option>Karimnagar</option>
+    <option>Rajanna Sircilla</option>
+    <option>Siddipet</option>
+    <option>Warangal</option>
+    <option>Husnabad</option>
+    <option>Vemulavada</option>
+    <option>Moosapet</option>
+</select>
+
+<label>To:</label>
+<select id="toPlace">
+    <option value="">Select</option>
+    <option>Hyderabad</option>
+    <option>Karimnagar</option>
+    <option>Rajanna Sircilla</option>
+    <option>Siddipet</option>
+    <option>Warangal</option>
+    <option>Husnabad</option>
+    <option>Vemulavada</option>
+    <option>Moosapet</option>
+</select>
+<label>State:</label>
+<select id="state">
+    <option value="">Select</option>
+    <option>Telangana</option>
+</select>
+
+<label>Start Time:</label>
+<input type="time" id="departureTime">
+<label>End Time:</label>
+<input type="time" id="arrivalTime">
+
+<label>Bus Type:</label>
+<select id="busType">
+    <option value="">Select</option>
+    <option>AC</option>
+    <option>NON_AC</option>
+</select>
+
+<label>Seat Type:</label>
+<select id="seatType">
+    <option value="">Select</option>
+    <option>SLEEPER</option>
+    <option>SEATER</option>
+</select>
+
+<label>Travels:</label>
+<select id="travels">
+    <option value="">Select</option>
+    <option>TGSRTC Travels</option>
+    <option>Sai Krishna Travels</option>
+    <option>Abhi Travels</option>
+    <option>Orange Travels</option>
+    <option>Ramu Travels</option>
+</select>
+
+<label>Ticket Price:</label>
+<input type="number" id="ticketPrice" placeholder="Ticket Price">
+
+
+<br><br>
+
+<button onclick="saveBus()">Save</button>
+<button onclick="updateBus()">Update</button>
+<button onclick="clearFields()">Clear</button>
+
+<h3>Bus List</h3>
+<button onclick="getAllBuses()">Load Buses</button>
+
+<table>
+<thead>
+<tr>
+    <th>ID</th>
+    <th>Bus No</th>
+    <th>From</th>
+    <th>To</th>
+    <th>Bus Type</th>
+    <th>Seat Type</th>
+    <th>Travels</th>
+    <th>State</th>
+	<th>StartTime</th>
+	<th>EndTime</th>
+	<th>Price</th>
+    <th>Actions</th>
+</tr>
+</thead>
+<tbody id="busTable"></tbody>
+</table>
+
+</div>
+
+<script>
+const apiUrl = "http://localhost:8080/api/Buses";
+
+let busDataList = [];
+
+
+/* ===== SAVE BUS ===== */
+function saveBus() {
+
+    const bus = getFormData();
+    if (!bus) return;
+
+    fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(bus)
+    })
+    .then(res => {
+        if (!res.ok) throw new Error();
+        alert("Bus Added Successfully");
+        clearFields();
+        getAllBuses();
+    })
+    .catch(() => alert("Failed to add bus"));
+}
+
+/* ===== LOAD BUSES ===== */
+function getAllBuses() {
+    fetch(apiUrl)
+    .then(res => res.json())
+    .then(data => {
+        busDataList = data;   // ✅ STORE DATA
+        busTable.innerHTML = "";
+
+        data.forEach(bus => {
+
+            busTable.innerHTML += `
+                <tr>
+                    <td>${bus.busId}</td>
+                    <td>${bus.busNo}</td>           
+					<td>${bus.from}</td>    
+					<td>${bus.to}</td> 
+                    <td>${bus.busType}</td>
+                    <td>${bus.seatType}</td>
+                    <td>${bus.travels}</td>
+                    <td>${bus.state}</td>
+                    <td>${bus.departureTime}</td>
+                    <td>${bus.arrivalTime}</td>
+					<td>&#8377;${bus.ticketPrice}</td>
+                    <td>
+                        <button onclick="editBus(${bus.busId})">Edit</button>
+                        <button onclick="deleteBus(${bus.busId})">Delete</button>
+                    </td>
+                </tr>
+            `;
+        });
+    });
+}
+
+/* ===== EDIT ===== */
+function editBus(id) {
+
+    const bus = busDataList.find(b => b.busId === id);
+    if (!bus) {
+        alert("Bus not found");
+        return;
+    }
+
+    busId.value = bus.busId;
+    busNo.value = bus.busNo;
+	fromPlace.value = bus.from;   
+	toPlace.value = bus.to;       
+    state.value = bus.state;
+    busType.value = bus.busType;
+    seatType.value = bus.seatType;
+    travels.value = bus.travels;
+    departureTime.value = bus.departureTime;
+    arrivalTime.value = bus.arrivalTime;
+	ticketPrice.value = bus.ticketPrice;
+}
+
+
+/* ===== UPDATE ===== */
+function updateBus() {
+
+    const id = busId.value;
+
+    if (!id) {
+        alert("Select a bus to update");
+        return;
+    }
+
+    const bus = getFormData();
+    if (!bus) return;
+
+    fetch(`${apiUrl}/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(bus)
+    })
+    .then(res => {
+        if (!res.ok) throw new Error();
+        alert("Bus Updated Successfully");
+        clearFields();
+        getAllBuses();
+    })
+    .catch(err => {
+        console.error(err);
+        alert("Update failed");
+    });
+}
+
+
+/* ===== DELETE ===== */
+function deleteBus(id) {
+    if (!confirm("Delete this bus?")) return;
+
+    fetch(`${apiUrl}/${id}`, { method: "DELETE" })
+    .then(() => {
+        alert("Bus Deleted");
+        getAllBuses();
+    });
+}
+
+/* ===== HELPERS ===== */
+function getFormData() {
+
+    if (!busNo.value || !fromPlace.value || !toPlace.value ||
+        !state.value || !busType.value || !seatType.value ||
+        !travels.value || !departureTime.value || !arrivalTime.value || !ticketPrice.value) {
+        alert("Please fill all fields");
+        return null;
+    }
+
+    if (fromPlace.value === toPlace.value) {
+        alert("From and To cannot be same");
+        return null;
+    }
+
+    return {
+        busNo: busNo.value.trim(),
+		from: fromPlace.value, 
+		to: toPlace.value,
+        state: state.value.trim(),
+        busType: busType.value,
+        seatType: seatType.value,
+        travels: travels.value,
+        departureTime: departureTime.value,
+        arrivalTime: arrivalTime.value,
+		ticketPrice: parseInt(ticketPrice.value)
+    };
+}
+
+function clearFields() {
+    busId.value = "";
+    busNo.value = "";
+    fromPlace.value = "";
+    toPlace.value = "";
+    state.value = "";
+    busType.value = "";
+    seatType.value = "";
+    travels.value = "";
+    departureTime.value = "";
+    arrivalTime.value = "";
+	ticketPrice.value = "";
+}
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Payment - CAF Bus</title>
+<style>
+body { margin:0; font-family: Arial; background:#f4f6f8; }
+.header { background:#d84e55; color:white; padding:15px; text-align:center; font-size:22px; }
+.container { width:420px; margin:30px auto; background:white; padding:20px; border-radius:8px; box-shadow:0 6px 20px rgba(0,0,0,0.2); }
+.summary { background:#f9f9f9; padding:15px; border-radius:6px; margin-bottom:20px; }
+.summary div { margin:6px 0; }
+.total { font-weight:bold; font-size:18px; color:green; }
+.payment-option { border:1px solid #ccc; padding:12px; border-radius:6px; margin-bottom:10px; cursor:pointer; }
+.payment-option:hover { background:#f2f2f2; }
+button { width:100%; padding:12px; background:#007bff; color:white; border:none; font-size:16px; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<div class="header">Payment</div>
+<div class="container">
+
+<h3>Fare Summary</h3>
+<div class="summary">
+    <div>Bus No: <b id="busNo"></b></div>
+    <div>Seats: <b id="seats"></b></div>
+    <div>Price per seat: &#8377;<b id="price"></b></div>
+    <div class="total">Total: &#8377;<span id="total"></span></div>
+</div>
+
+<h3>Select Payment Method</h3>
+<div class="payment-option">&#128179; Credit / Debit / ATM Card</div>
+<div class="payment-option">&#128241; UPI (Google Pay / PhonePe / Paytm)</div>
+<div class="payment-option">&#127974; Net Banking</div>
+<div class="payment-option">&#128091; Wallets</div>
+
+<button onclick="payNow()">Pay Now</button>
+</div>
+
+<script>
+const bookingApi  = "http://localhost:8080/api/bookings/bookSeats";
+const customerApi = "http://localhost:8080/api/customers/customerDetails";
+
+const busNo = localStorage.getItem("selectedBus");
+const seats = JSON.parse(localStorage.getItem("selectedSeats") || "[]");
+const seatPrice = Number(localStorage.getItem("seatPrice"));
+const totalPrice = Number(localStorage.getItem("totalPrice"));
+const travelDate = localStorage.getItem("travelDate");
+const seatGenderMap = JSON.parse(localStorage.getItem("seatGenderMap") || "{}");
+
+if (!busNo || seats.length === 0 || seatPrice <= 0) {
+    alert("Invalid payment data");
+    window.location.href = "CAF_Bus.html";
+}
+
+document.getElementById("busNo").innerText = busNo;
+document.getElementById("seats").innerText = seats.join(", ");
+document.getElementById("price").innerText = seatPrice;
+document.getElementById("total").innerText = totalPrice;
+
+async function payNow() {
+    alert("Payment Successful");
+
+    try {
+        // ✅ SAVE CUSTOMER AFTER PAYMENT
+        const customerPayload = {
+            customerName: localStorage.getItem("customerName"),
+            gender: localStorage.getItem("customerGender"),
+            dob: localStorage.getItem("customerDob"),
+            email: localStorage.getItem("customerEmail"),   // include email
+            mobileNo: localStorage.getItem("customerMobile"),
+            address: localStorage.getItem("customerAddress")
+        };
+
+        const customerRes = await fetch(customerApi, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(customerPayload)
+        });
+
+        if (!customerRes.ok) throw new Error("Customer save failed");
+
+        const savedCustomer = await customerRes.json();
+        const customerId = savedCustomer.customerId;
+
+        // ✅ SAVE BOOKINGS linked to customer
+        const bookingPayload = seats.map(seatNo => ({
+            customerId,
+            busNo,
+            seatNo,
+            gender: seatGenderMap[seatNo],
+            travelDate,
+            seatPrice,
+			fromLocation: localStorage.getItem("fromLocation"),
+			toLocation: localStorage.getItem("toLocation")
+        }));
+
+        const bookingRes = await fetch(bookingApi, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(bookingPayload)
+        });
+
+        if (!bookingRes.ok) throw new Error("Booking failed");
+
+        window.location.href = "CAF_Ticket.html";
+
+    } catch (err) {
+        console.error(err);
+        alert("Payment done but booking failed. Contact support.");
+    }
+}
+</script>
+
+</body>
+</html>

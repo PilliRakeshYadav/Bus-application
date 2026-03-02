@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Bus Booking</title>
+
+<style>
+.header {
+    background: #d84e55;
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+	position: relative;
+}
+
+.header-icon {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+}
+
+.header-title {
+    color: white;
+    font-size: 22px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+
+
+.header-buttons {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.header-buttons button {
+    background: transparent;
+    color: white;
+    border: 1px solid white;
+    padding: 6px 12px;
+    margin-left: 10px;
+    cursor: pointer;
+    border-radius: 4px;
+    font-size:14px;
+}
+
+.header-buttons button:hover {
+    background: white;
+    color: #d84e55;
+}
+
+
+.container {
+    width:90%;
+    margin:auto;
+    margin-top:40px;
+}
+.search-card {
+    background:white;
+    padding:20px;
+    display:flex;
+    gap:15px;
+    border-radius:6px;
+}
+.search-card select,
+.search-card input,
+.search-card button {
+    padding:12px;
+    flex:1;
+}
+.search-card button {
+    background:#d84e55;
+    color:white;
+    border:none;
+    cursor:pointer;
+}
+body {
+    margin: 0;
+    font-family: Arial;
+    background:
+        url("/images/Bus10.jpg") no-repeat center center fixed;
+    background-size: cover;
+}
+
+select:invalid { color: gray; }
+option { color:black; }
+</style>
+</head>
+
+<body>
+
+	<div class="header">
+		<img src="/images/Buslo1.svg" class="header-icon">
+	    <div class="header-title">CAF Bus</div>
+	    <div class="header-buttons">
+	        <button onclick="goLogin()">Login/SignUp</button>
+	        <button onclick="goAdmin()">Admin</button>
+	    </div>
+	</div>
+
+
+<div class="container">
+    <div class="search-card">
+        <select id="fromPlace" required>
+            <option value="" disabled selected hidden>From</option>
+			<option>Hyderabad</option>
+			            <option>Karimnagar</option>
+						<option>Rajanna Sircilla</option>
+						<option>Siddipet</option>
+						<option>Warangal</option>
+						<option>Husnabad</option>
+						<option>Vemulavada</option>
+						<option>Moosapet</option>
+        </select>
+
+        <select id="toPlace" required>
+            <option value="" disabled selected hidden>To</option>
+			<option>Hyderabad</option>
+			            <option>Karimnagar</option>
+						<option>Rajanna Sircilla</option>
+						<option>Siddipet</option>
+						<option>Warangal</option>
+						<option>Husnabad</option>
+						<option>Vemulavada</option>
+						<option>Moosapet</option>
+        </select>
+
+        <input type="date" id="travelDate" min="">
+        <button onclick="searchBuses()">Search &#8594</button>
+    </div>
+</div>
+
+<script>
+    function goLogin() {
+        window.location.href = "CAF_Login.html";
+    }
+
+    function goAdmin() {
+        window.location.href = "CAF_Admin.html";
+    }
+
+    // ✅ set minimum date to today
+    window.onload = function() {
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        const minDate = `${yyyy}-${mm}-${dd}`;
+        document.getElementById("travelDate").setAttribute("min", minDate);
+    };
+
+    function searchBuses() {
+        const from = fromPlace.value;
+        const to = toPlace.value;
+        const date = travelDate.value;
+
+        if (!from || !to || !date) {
+            alert("Please select From, To and Date");
+            return;
+        }
+
+        localStorage.setItem("fromPlace", from);
+        localStorage.setItem("toPlace", to);
+        localStorage.setItem("travelDate", date);
+
+        window.location.href = "CAF_BusList.html";
+    }
+</script>
+
+
+</body>
+</html>

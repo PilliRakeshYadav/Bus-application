@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Ticket - CAF Bus</title>
+
+<style>
+body {
+    margin:0;
+    font-family: Arial;
+    background:#f4f6f8;
+}
+.ticket {
+    width:450px;
+    margin:30px auto;
+    background:white;
+    padding:20px;
+    border-radius:8px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.25);
+}
+.header {
+    text-align:center;
+    font-size:22px;
+    font-weight:bold;
+    color:#d84e55;
+}
+.row {
+    margin:8px 0;
+}
+.label {
+    font-weight:bold;
+}
+.price {
+    font-size:20px;
+    color:green;
+    font-weight:bold;
+    text-align:center;
+}
+button {
+    width:100%;
+    margin-top:15px;
+    padding:10px;
+    background:#007bff;
+    color:white;
+    border:none;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="ticket">
+
+<div class="header">CAF BUS TICKET</div>
+
+<div class="row"><span class="label">Passenger:</span> <span id="name"></span></div>
+<div class="row"><span class="label">Bus No:</span> <span id="busNo"></span></div>
+<div class="row"><span class="label">Seats:</span> <span id="seats"></span></div>
+<div class="row"><span class="label">Travel Date:</span> <span id="date"></span></div>
+<div class="row"><span class="label">Boarding:</span> <span id="boarding"></span></div>
+<div class="row"><span class="label">Dropping:</span> <span id="dropping"></span></div>
+
+<div class="price">Paid &#8377;<span id="amount"></span></div>
+
+<button onclick="goHome()">Back to Home</button>
+
+</div>
+
+<script>
+/* ✅ GET DATA USING CORRECT KEYS */
+
+document.getElementById("name").innerText =
+    localStorage.getItem("customerName") || "Passenger";
+
+document.getElementById("busNo").innerText =
+    localStorage.getItem("selectedBus") || "-";
+
+document.getElementById("seats").innerText =
+    JSON.parse(localStorage.getItem("selectedSeats") || "[]").join(", ");
+
+document.getElementById("date").innerText =
+    localStorage.getItem("travelDate") || "-";
+
+document.getElementById("boarding").innerText =
+    localStorage.getItem("boardingPoint") || "-";
+
+document.getElementById("dropping").innerText =
+    localStorage.getItem("droppingPoint") || "-";
+
+document.getElementById("amount").innerText =
+    localStorage.getItem("totalPrice") || "0";
+
+/* ✅ HOME BUTTON */
+function goHome() {
+	localStorage.clear();
+    window.location.href = "CAF_Bus.html";
+}
+</script>
+
+</script>
+
+</body>
+</html>

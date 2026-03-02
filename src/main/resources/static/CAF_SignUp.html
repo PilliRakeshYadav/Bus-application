@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Sign Up - CAF Bus Booking</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background:
+        linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)),
+        url("/images/Bus.jpg.jpg") no-repeat center center fixed;
+    background-size: cover;
+}
+
+/* Header */
+.header {
+    background:#d84e55;
+    padding:15px;
+    color:white;
+    text-align:center;
+    font-size:22px;
+    font-weight:bold;
+}
+
+/* Signup container */
+.signup-container {
+    width: 100%;
+    min-height: calc(100vh - 70px);  
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 60px;                
+    box-sizing: border-box;
+}
+
+/* Signup card */
+.signup-card {
+    background: white;
+    width: 420px;
+    padding: 28px;
+    border-radius: 8px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.35);
+}
+
+.signup-card h3 {
+    text-align: center;
+    margin-bottom: 22px;
+    color: #333;
+}
+
+/* Inputs */
+.signup-card input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 14px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+}
+
+.signup-card input:focus {
+    outline: none;
+    border-color: #d84e55;
+}
+
+/* Button */
+.signup-card button {
+    width: 100%;
+    padding: 12px;
+    background: #d84e55;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.signup-card button:hover {
+    background: #c63d44;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">CAF Bus Booking</div>
+
+<div class="signup-container">
+    <div class="signup-card">
+        <h3>Create Account</h3>
+
+        <input type="text" id="firstName" placeholder="First Name">
+        <input type="text" id="lastName" placeholder="Last Name">
+        <input type="email" id="email" placeholder="Email">
+        <input type="date" id="dob">
+        <input type="tel" id="mobile" placeholder="Mobile Number">
+        <input type="password" id="password" placeholder="Password">
+        <input type="password" id="confirmPassword" placeholder="Confirm Password">
+
+        <button onclick="register()">Register</button>
+    </div>
+</div>
+
+<script>
+const signupApi = "http://localhost:8080/api/signup"; // ✅ corrected endpoint
+
+function register() {
+    const firstName = document.getElementById("firstName").value.trim();
+    const lastName  = document.getElementById("lastName").value.trim();
+    const email     = document.getElementById("email").value.trim();
+    const dob       = document.getElementById("dob").value;
+    const mobile    = document.getElementById("mobile").value.trim();
+    const password  = document.getElementById("password").value.trim();
+    const confirm   = document.getElementById("confirmPassword").value.trim();
+
+    if (!firstName || !lastName || !email || !dob || !mobile || !password || !confirm) {
+        alert("Please fill all fields");
+        return;
+    }
+
+    if (password !== confirm) {
+        alert("Passwords do not match");
+        return;
+    }
+
+    const data = {
+        username: email,   // ✅ email used as username
+        firstName,
+        lastName,
+        dob,
+        mobile,
+        password
+    };
+
+    fetch(signupApi, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+    })
+    .then(res => {
+        if (!res.ok) return res.text().then(t => { throw new Error(t); });
+        return res.text();
+    })
+    .then(msg => {
+        alert(msg);
+        window.location.href = "CAF_Login.html";
+    })
+    .catch(err => {
+        alert(err.message || "Registration failed");
+    });
+}
+</script>
+
+</body>
+</html>

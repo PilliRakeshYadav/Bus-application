@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Available Buses</title>
+<meta charset="UTF-8">
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: url("/images/Bus12.jpg") no-repeat center center fixed;
+    background-size: cover;
+}
+
+.header {
+    background:#d84e55;
+    padding:15px;
+    color:white;
+    text-align:center;
+    font-size:22px;
+}
+
+.container {
+    width: 90%;
+    max-width: 1000px;
+    margin: 30px auto;
+}
+
+.filters {
+    background:white;
+    padding:15px;
+    border-radius:8px;
+    margin-bottom:20px;
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+    align-items:center;
+}
+
+.filter-group {
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.filter-option {
+    background:#f9f9f9;
+    border:1px solid #ddd;
+    padding:6px 12px;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:14px;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    transition:all 0.2s ease;
+    user-select:none;
+}
+.filter-option:hover {
+    background:#ffecec;
+    border-color:#d84e55;
+}
+.filter-option.active {
+    background:#d84e55;
+    color:white;
+    border-color:#d84e55;
+    font-weight:bold;
+}
+
+.filter-option input {
+    accent-color:#d84e55;
+    transform:scale(1.2);
+    cursor:pointer;
+}
+
+.time-btn {
+    background-color:#555;
+    color:white;
+    border:none;
+    padding:8px 14px;
+    border-radius:6px;
+    font-size:14px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:background 0.2s ease;
+}
+.time-btn:hover {
+    background-color:#333;
+}
+
+
+.travels-btn {
+    background-color:#d84e55;
+    color:white;
+    border:none;
+    padding:8px 14px;
+    border-radius:6px;
+    font-size:14px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:background 0.2s ease;
+}
+.travels-btn:hover {
+    background-color:#c63d44;
+}
+
+.travels-group {
+    display:none;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-left:10px;
+}
+.travels-group.show {
+    display:flex; 
+}
+
+.bus-card {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:#ffffff;
+    padding:15px 20px;
+    margin-bottom:12px;
+    border-radius:8px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.08);
+}
+.bus-info {
+    flex:2;
+    font-size:14px;
+    line-height:1.6;
+}
+.bus-time {
+    flex:1;
+    text-align:center;
+    font-size:16px;
+    font-weight:bold;
+    color:#555;
+}
+.bus-right {
+    flex:1;
+    text-align:right;
+}
+.view-seats-btn {
+    background-color:#d84e55;
+    color:white;
+    border:none;
+    padding:10px 16px;
+    border-radius:6px;
+    font-size:14px;
+    font-weight:bold;
+    cursor:pointer;
+}
+.view-seats-btn:hover {
+    background-color:white;
+    color:#d84e55;
+}
+.available-seats {
+    margin-top:6px;
+    font-size:14px;
+    color:#28a745;
+    font-weight:bold;
+    text-align:right;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">Available Buses</div>
+
+<div class="container">
+
+    <!-- FILTERS -->
+    <div class="filters">
+        <div class="filter-group">
+			<div class="filter-option ac" onclick="toggleFilter(this, 'busType', 'AC')">&#x2744; AC</div>
+			<div class="filter-option nonac" onclick="toggleFilter(this, 'busType', 'NON_AC')">&#x1F321; Non AC</div>
+			<div class="filter-option sleeper" onclick="toggleFilter(this, 'seatType', 'SLEEPER')">&#x1F6CF; Sleeper</div> 
+			<div class="filter-option seater" onclick="toggleFilter(this, 'seatType', 'SEATER')">&#x1F4BA; Seater</div>
+        </div>
+		
+		<button class="travels-btn" type="button" onclick="toggleTimeSlots()">Choose Time ⬇</button>
+
+		<div id="timeGroup" class="travels-group">
+		    <div class="filter-option morning" onclick="toggleFilter(this, 'timeSlot', 'MORNING')">6AM–12PM</div>
+		    <div class="filter-option afternoon" onclick="toggleFilter(this, 'timeSlot', 'AFTERNOON')">12PM–6PM</div>
+		    <div class="filter-option evening" onclick="toggleFilter(this, 'timeSlot', 'EVENING')">6PM–12AM</div>
+		    <div class="filter-option night" onclick="toggleFilter(this, 'timeSlot', 'NIGHT')">12AM–6AM</div>
+		</div>
+
+
+        <button class="travels-btn" type="button" onclick="toggleTravels()">Choose Travels ⬇</button>
+
+		<div id="travelsGroup" class="travels-group"> 
+			<div class="filter-option" onclick="toggleFilter(this, 'travels', 'TGSRTC Travels')">&#x1F68C; TGSRTC Travels</div> 
+			<div class="filter-option" onclick="toggleFilter(this, 'travels', 'Sai Krishna Travels')">&#x1F68C; Sai Krishna Travels</div> 
+			<div class="filter-option" onclick="toggleFilter(this, 'travels', 'Abhi Travels')">&#x1F68C; Abhi Travels</div> 
+			<div class="filter-option" onclick="toggleFilter(this, 'travels', 'Orange Travels')">&#x1F68C; Orange Travels</div> 
+			<div class="filter-option" onclick="toggleFilter(this, 'travels', 'Ramu Travels')">&#x1F68C; Ramu Travels</div> 
+		</div>
+    </div>
+
+    <!-- BUS LIST -->
+    <div id="busList"></div>
+
+</div>
+<script>
+const busApi = "http://localhost:8080/api/Buses";
+const TOTAL_SEATS = 32;
+const bookedSeatApi = "http://localhost:8080/api/bookings/bookedSeats";
+
+const from = localStorage.getItem("fromPlace");
+const to = localStorage.getItem("toPlace");
+const date = localStorage.getItem("travelDate");
+
+if (!from || !to || !date) {
+    alert("Invalid search");
+    window.location.href = "CAF_Bus.html";
+}
+
+// Arrays to store selected filters
+let selectedBusTypes = [];
+let selectedSeatTypes = [];
+let selectedTravels = [];
+let selectedTimeSlots = [];
+
+// Toggle pill filter
+function toggleFilter(el, type, value) {
+    el.classList.toggle("active");
+
+    let arr;
+    if (type === "busType") arr = selectedBusTypes;
+    else if (type === "seatType") arr = selectedSeatTypes;
+    else if (type === "travels") arr = selectedTravels;
+    else if (type === "timeSlot") arr = selectedTimeSlots;
+
+    const normalized = value.trim().toUpperCase();
+
+    if (el.classList.contains("active")) {
+        if (!arr.includes(normalized)) arr.push(normalized);
+    } else {
+        const idx = arr.indexOf(normalized);
+        if (idx > -1) arr.splice(idx, 1);
+    }
+
+    loadBuses(); 
+}
+
+function toggleTravels() {
+    const group = document.getElementById("travelsGroup");
+    group.classList.toggle("show");
+}
+
+function toggleTimeSlots() {
+    const group = document.getElementById("timeGroup");
+    group.classList.toggle("show");
+}
+
+function getTimeSlot(timeStr) {
+
+    const [hourStr] = timeStr.split(":");
+    const hour = parseInt(hourStr, 10);
+
+    if (hour >= 6 && hour < 12) return "MORNING";     
+    if (hour >= 12 && hour < 18) return "AFTERNOON";  
+    if (hour >= 18 && hour < 24) return "EVENING";   
+    return "NIGHT";                 
+}
+
+function loadBuses() {
+    fetch(busApi)
+    .then(res => res.json())
+    .then(data => {
+        let found = false;
+        busList.innerHTML = "";
+
+        data.forEach(bus => {
+			if (bus.from !== from || bus.to !== to) return;
+
+            // normalize values for comparison
+            const busType = bus.busType?.trim().toUpperCase();
+            const seatType = bus.seatType?.trim().toUpperCase();
+            const travelsName = bus.travels?.trim().toUpperCase();
+            const timeSlot = getTimeSlot(bus.departureTime);
+
+            if (selectedBusTypes.length > 0 && !selectedBusTypes.includes(busType)) return;
+            if (selectedSeatTypes.length > 0 && !selectedSeatTypes.includes(seatType)) return;
+            if (selectedTravels.length > 0 && !selectedTravels.includes(travelsName)) return;
+            if (selectedTimeSlots.length > 0 && !selectedTimeSlots.includes(timeSlot)) return;
+
+            loadAvailableSeats(bus.busNo);
+            found = true;
+
+			busList.innerHTML += `
+			    <div class="bus-card">
+			        <div class="bus-info">
+			            <b>${bus.travels}</b><br>
+			            ${bus.busNo}<br>
+			            ${bus.from} → ${bus.to}<br>
+			            ${bus.busType} | ${bus.seatType}<br>
+			            <b style="color:green;">&#8377;${bus.ticketPrice}</b><br>
+			        </div>
+			        <div class="bus-time">
+			            ${bus.departureTime} &#8594; ${bus.arrivalTime}
+			        </div>
+			        <div class="bus-right">
+			            <button class="view-seats-btn" onclick="openSeats('${bus.busNo}')">
+			                View Seats &#8594;
+			            </button>
+			            <div class="available-seats" id="seats-${bus.busNo}">
+			                Loading seats...
+			            </div>
+			        </div>
+			    </div>
+			`;
+
+        });
+
+        if (!found) {
+            busList.innerHTML = "<p style='color:white;'>No buses available for selected filters.</p>";
+        }
+    });
+}
+
+
+loadBuses();
+
+function loadAvailableSeats(busNo) {
+    fetch(`${bookedSeatApi}/${busNo}/${date}`)
+        .then(res => res.json())
+        .then(bookedSeats => {
+            const available = TOTAL_SEATS - bookedSeats.length;
+            const el = document.getElementById(`seats-${busNo}`);
+            if (el) {
+                el.innerHTML = `&#128186; ${available} Seats Available`;
+            }
+        })
+        .catch(() => {
+            const el = document.getElementById(`seats-${busNo}`);
+            if (el) el.innerHTML = "⚠ Unable to load seats";
+        });
+}
+
+function openSeats(busNo) {
+    localStorage.setItem("selectedBus", busNo);
+    window.location.href = "CAF_BusSeats.html";
+}
+</script>
+
+</body>
+</html>

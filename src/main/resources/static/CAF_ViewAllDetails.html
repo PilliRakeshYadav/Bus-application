@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Dashboard</title>
+
+<style>
+body {
+    margin:0;
+    font-family: Arial;
+    background:#f4f6f8;
+}
+.header {
+    background:#d84e55;
+    color:white;
+    padding:15px;
+    text-align:center;
+    font-size:22px;
+}
+.section {
+    width:95%;
+    margin:25px auto;
+    background:white;
+    padding:20px;
+    border-radius:6px;
+}
+table {
+    width:100%;
+    border-collapse:collapse;
+}
+th, td {
+    padding:10px;
+    border:1px solid #ccc;
+    text-align:center;
+}
+th {
+    background:#f2f2f2;
+}
+button {
+    padding:8px 14px;
+    cursor:pointer;
+    margin:5px;
+    border:none;
+    border-radius:4px;
+    font-size:14px;
+}
+.delete {
+    background:red;
+    color:white;
+}
+.view-btn {
+    background:#d84e55;
+    color:white;
+}
+.view-btn:hover {
+    background:#c63d44;
+}
+.input-wrapper {
+    position: relative;
+    display: inline-block;
+}
+.suggestions {
+    position:absolute;
+    top:100%;
+    left:0;
+    right:0;
+    background:white;
+    border:1px solid #ccc;
+    max-height:150px;
+    overflow-y:auto;
+    z-index:1000;
+}
+.suggestions div {
+    padding:8px;
+    cursor:pointer;
+}
+.suggestions div:hover {
+    background:#f2f2f2;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">Admin Dashboard</div>
+
+<div class="section" style="text-align:center;">
+    <button class="view-btn" onclick="applyView('customers')">Customer Details</button>
+    <button class="view-btn" onclick="applyView('bookings')">Booking Details</button>
+    <button class="view-btn" onclick="applyView('buses')">Bus Details</button>
+</div>
+
+<!-- ================= CUSTOMERS ================= -->
+<div class="section" id="customerSection" style="display:none;">
+
+<div style="margin-bottom:15px;">
+    <label>Gender:</label>
+    <select id="genderFilter">
+        <option value="">All</option>
+        <option>Male</option>
+        <option>Female</option>
+        <option>Other</option>
+    </select>
+
+    <label>Age:</label>
+    <input type="number" id="ageSearch" placeholder="Age">
+
+    <label>From:</label>
+    <div class="input-wrapper">
+        <input id="fromSearch" placeholder="From location"
+               oninput="showSuggestions(this.value,'fromSearch')">
+        <div id="fromSearchSuggestions" class="suggestions"></div>
+    </div>
+
+    <label>To:</label>
+    <div class="input-wrapper">
+        <input id="toSearch" placeholder="To location"
+               oninput="showSuggestions(this.value,'toSearch')">
+        <div id="toSearchSuggestions" class="suggestions"></div>
+    </div>
+
+    <button class="view-btn" onclick="applyCustomerFilters()">Apply</button>
+</div>
+
+<h3>Customer Details</h3>
+<table>
+<thead>
+<tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Gender</th>
+    <th>DOB</th>
+    <th>Mobile</th>
+    <th>Address</th>
+    <th>From</th>
+    <th>To</th>
+    <th>Action</th>
+</tr>
+</thead>
+<tbody id="customerTable"></tbody>
+</table>
+</div>
+
+<!-- ================= BOOKINGS ================= -->
+<div class="section" id="bookingSection" style="display:none;">
+	
+	<div style="margin-bottom:15px;">
+
+		<label>Travels:</label>
+		<div class="input-wrapper">
+		    <input id="travelsSearch" placeholder="Travels name"
+		           oninput="showSuggestions(this.value,'travelsSearch')">
+		    <div id="travelsSearchSuggestions" class="suggestions"></div>
+		</div>
+
+	    <label>Gender:</label>
+	    <select id="bookingGender">
+	        <option value="">All</option>
+	        <option>Male</option>
+	        <option>Female</option>
+	        <option>Other</option>
+	    </select>
+
+	    <label>Age:</label>
+	    <input type="number" id="bookingAge" placeholder="Age">
+
+	    <label>From:</label>
+	    <div class="input-wrapper">
+	        <input id="bookingFrom" oninput="showSuggestions(this.value,'bookingFrom')">
+	        <div id="bookingFromSuggestions" class="suggestions"></div>
+	    </div>
+
+	    <label>To:</label>
+	    <div class="input-wrapper">
+	        <input id="bookingTo" oninput="showSuggestions(this.value,'bookingTo')">
+	        <div id="bookingToSuggestions" class="suggestions"></div>
+	    </div>
+
+	    <label>Date:</label>
+	    <input type="date" id="bookingDate">
+
+	    <button class="view-btn" onclick="applyBookingFilters()">Apply</button>
+	</div>
+
+	
+<h3>Booking Details</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th><th>Bus</th><th>Travels</th><th>From</th><th>To</th>
+<th>Seat</th><th>Price</th><th>Name</th><th>Gender</th><th>Date</th><th>Action</th>
+</tr>
+</thead>
+<tbody id="bookingTable"></tbody>
+</table>
+</div>
+
+<!-- ================= BUSES ================= -->
+<div class="section" id="busSection" style="display:none;">
+	
+	<div style="margin-bottom:15px;">
+
+		<label>Travels:</label>
+		<div class="input-wrapper">
+		    <input id="busTravelsSearch" placeholder="Travels name"
+		           oninput="showSuggestions(this.value,'busTravelsSearch')">
+		    <div id="busTravelsSearchSuggestions" class="suggestions"></div>
+		</div>
+
+
+	    <label>From:</label>
+	    <div class="input-wrapper">
+	        <input id="busFromSearch"
+	               placeholder="From location"
+	               oninput="showSuggestions(this.value,'busFromSearch')">
+	        <div id="busFromSearchSuggestions" class="suggestions"></div>
+	    </div>
+
+	    <label>To:</label>
+	    <div class="input-wrapper">
+	        <input id="busToSearch"
+	               placeholder="To location"
+	               oninput="showSuggestions(this.value,'busToSearch')">
+	        <div id="busToSearchSuggestions" class="suggestions"></div>
+	    </div>
+
+	    <button class="view-btn" onclick="applyBusFilters()">Apply</button>
+	</div>
+
+	
+<h3>Bus Details</h3>
+<table>
+<thead>
+<tr><th>ID</th><th>Bus No</th><th>From</th><th>To</th><th>Type</th><th>Travels</th></tr>
+</thead>
+<tbody id="busTable"></tbody>
+</table>
+</div>
+
+<script>
+/* ================= DATA ================= */
+let allCustomers = [];
+let allBookings = [];
+let filteredCustomers = [];
+let allBuses = [];
+
+const locations = [
+    "Hyderabad","Karimnagar","Warangal","Rajanna Sircilla",
+    "Siddipet","Husnabad","Vemulavada","Moosapet"
+];
+
+const travelsList = [ "TGSRTC Travels", "Sai Krishna Travels", "Abhi Travels", "Orange Travels", "Ramu Travels" ];
+
+/* ================= AUTOCOMPLETE ================= */
+function showSuggestions(query, inputId) {
+    const box = document.getElementById(inputId + "Suggestions");
+    box.innerHTML = "";
+
+    if (!query) return;
+
+    let sourceList = locations;
+    if (inputId.toLowerCase().includes("travels")) {
+        sourceList = travelsList;
+    }
+
+    sourceList
+        .filter(item => item.toLowerCase().includes(query.toLowerCase()))
+        .forEach(item => {
+            const div = document.createElement("div");
+            div.textContent = item;
+            div.onclick = () => {
+                document.getElementById(inputId).value = item;
+                box.innerHTML = "";
+            };
+            box.appendChild(div);
+        });
+}
+
+document.addEventListener("click", e => {
+    if (!e.target.closest(".input-wrapper")) {
+        document.getElementById("fromSearchSuggestions").innerHTML="";
+        document.getElementById("toSearchSuggestions").innerHTML="";
+        document.getElementById("travelsSearchSuggestions").innerHTML="";
+    }
+});
+
+/* ================= LOAD CUSTOMERS ================= */
+fetch("http://localhost:8080/api/customers")
+.then(r=>r.json())
+.then(d=>{
+    allCustomers = d;
+    renderCustomers(allCustomers);
+});
+
+/* ================= LOAD BOOKINGS ================= */
+fetch("http://localhost:8080/api/bookings")
+.then(r => r.json())
+.then(d => {
+    allBookings = d;
+    renderBookings(allBookings);
+});
+
+/* ================= LOAD BUSES ================= */
+fetch("http://localhost:8080/api/Buses")
+.then(res => res.json())
+.then(data => {
+    allBuses = data;
+    renderBuses(allBuses);
+});
+
+/* ================= RENDER CUSTOMERS ================= */
+function renderCustomers(list){
+    const table = document.getElementById("customerTable");
+    table.innerHTML="";
+
+    if(!list.length){
+        table.innerHTML="<tr><td colspan='9'>No matching customers</td></tr>";
+        return;
+    }
+
+    list.forEach(c=>{
+        const booking = allBookings.find(b=>b.customerId===c.customerId);
+
+        table.innerHTML+=`
+        <tr>
+            <td>${c.customerId}</td>
+            <td>${c.customerName}</td>
+            <td>${c.gender}</td>
+            <td>${c.dob ?? "-"}</td>
+            <td>${c.mobileNo}</td>
+            <td>${c.address ?? "-"}</td>
+            <td>${booking?.fromLocation ?? "-"}</td>
+            <td>${booking?.toLocation ?? "-"}</td>
+            <td>
+                <button class="delete"
+                    onclick="deleteCustomer(${c.customerId})">Delete</button>
+            </td>
+        </tr>`;
+    });
+}
+
+/* ================= RENDER BOOKINGS ================= */
+function renderBookings(list) {
+    const t = document.getElementById("bookingTable");
+    t.innerHTML = "";
+
+    if (!list.length) {
+        t.innerHTML = "<tr><td colspan='11'>No bookings found</td></tr>";
+        return;
+    }
+
+    list.forEach(b => {
+        t.innerHTML += `
+        <tr>
+            <td>${b.bookingId}</td>
+            <td>${b.busNo}</td>
+            <td>${b.travels ?? "-"}</td>
+            <td>${b.fromLocation ?? "-"}</td>
+            <td>${b.toLocation ?? "-"}</td>
+            <td>${b.seatNo}</td>
+            <td>${b.seatPrice}</td>
+            <td>${b.customerName ?? "-"}</td>
+            <td>${b.gender ?? "-"}</td>
+            <td>${b.travelDate}</td>
+            <td>
+                <button class="delete"
+                    onclick="cancelBooking(${b.bookingId})">Cancel</button>
+            </td>
+        </tr>`;
+    });
+}
+
+/* ================= RENDER BUSES ================= */
+function renderBuses(list) {
+    const table = document.getElementById("busTable");
+    table.innerHTML = "";
+
+    if (!list.length) {
+        table.innerHTML = "<tr><td colspan='6'>No buses found</td></tr>";
+        return;
+    }
+
+    list.forEach(b => {
+        table.innerHTML += `
+        <tr>
+            <td>${b.busId}</td>
+            <td>${b.busNo}</td>
+            <td>${b.from ?? "-"}</td>
+            <td>${b.to ?? "-"}</td>
+            <td>${b.busType}</td>
+            <td>${b.travels ?? "-"}</td>
+        </tr>`;
+    });
+}
+
+/* ================= APPLY FILTERS FOR CUSTOMER ================= */
+function applyCustomerFilters() {
+    const genderInput = document.getElementById("genderFilter");
+    const ageInput = document.getElementById("ageSearch");
+    const fromInput = document.getElementById("fromSearch");
+    const toInput = document.getElementById("toSearch");
+
+    const gender = genderInput.value.toLowerCase();
+    const age = ageInput.value;
+    const from = fromInput.value.toLowerCase();
+    const to = toInput.value.toLowerCase();
+
+    filteredCustomers = allCustomers.filter(c => {
+        const booking = allBookings.find(b => b.customerId === c.customerId);
+
+        if (gender && c.gender?.toLowerCase() !== gender) return false;
+
+        if (age && c.dob) {
+            const customerAge =
+                new Date().getFullYear() - new Date(c.dob).getFullYear();
+            if (customerAge != age) return false;
+        }
+
+        if (from && !booking?.fromLocation?.toLowerCase().includes(from))
+            return false;
+
+        if (to && !booking?.toLocation?.toLowerCase().includes(to))
+            return false;
+
+        return true;
+    });
+
+    renderCustomers(filteredCustomers);
+
+   
+    genderInput.value = "";
+    ageInput.value = "";
+    fromInput.value = "";
+    toInput.value = "";
+}
+
+/* ================= APPLY FILTERS FOR BOOKING ================= */
+function applyBookingFilters() {
+    const travelsInput = document.getElementById("travelsSearch");
+    const genderInput = document.getElementById("bookingGender");
+    const ageInput = document.getElementById("bookingAge");
+    const fromInput = document.getElementById("bookingFrom");
+    const toInput = document.getElementById("bookingTo");
+    const dateInput = document.getElementById("bookingDate");
+
+    const travels = travelsInput.value.toLowerCase();
+    const gender = genderInput.value.toLowerCase();
+    const age = ageInput.value;
+    const from = fromInput.value.toLowerCase();
+    const to = toInput.value.toLowerCase();
+    const date = dateInput.value;
+
+    const filtered = allBookings.filter(b => {
+        if (travels && !b.travels?.toLowerCase().includes(travels)) return false;
+        if (gender && b.gender?.toLowerCase() !== gender) return false;
+        if (from && !b.fromLocation?.toLowerCase().includes(from)) return false;
+        if (to && !b.toLocation?.toLowerCase().includes(to)) return false;
+        if (date && b.travelDate !== date) return false;
+        return true;
+    });
+
+    renderBookings(filtered);
+
+    travelsInput.value = "";
+    genderInput.value = "";
+    ageInput.value = "";
+    fromInput.value = "";
+    toInput.value = "";
+    dateInput.value = "";
+}
+
+/* ================= APPLY FILTERS FOR BUSES ================= */
+function applyBusFilters() {
+    const travelsInput = document.getElementById("busTravelsSearch");
+    const fromInput = document.getElementById("busFromSearch");
+    const toInput = document.getElementById("busToSearch");
+
+    const travels = travelsInput.value.toLowerCase();
+    const fromSearch = fromInput.value.toLowerCase();
+    const toSearch = toInput.value.toLowerCase();
+
+    const filtered = allBuses.filter(b => {
+        if (travels && !b.travels?.toLowerCase().includes(travels)) return false;
+        if (fromSearch && !b.from?.toLowerCase().includes(fromSearch)) return false;
+        if (toSearch && !b.to?.toLowerCase().includes(toSearch)) return false;
+        return true;
+    });
+
+    renderBuses(filtered);
+
+    travelsInput.value = "";
+    fromInput.value = "";
+    toInput.value = "";
+}
+
+/* ================= CANCEL BOOKING ================= */
+function cancelBooking(id){
+    if(confirm("Cancel booking?"))
+        fetch(`http://localhost:8080/api/bookings/${id}`,{method:"DELETE"})
+        .then(()=>location.reload());
+}
+/* ================= Delete ================= */
+function deleteCustomer(id) {
+    if (confirm("Delete this customer?")) {
+        fetch(`http://localhost:8080/api/customers/${id}`, {
+            method: "DELETE"
+        })
+        .then(res => {
+            if (!res.ok) throw new Error("Failed to delete");
+            alert("Customer deleted successfully");
+            // reload customers list
+            return fetch("http://localhost:8080/api/customers");
+        })
+        .then(r => r.json())
+        .then(d => {
+            allCustomers = d;
+            renderCustomers(allCustomers);
+        })
+        .catch(err => {
+            console.error(err);
+            alert("Error deleting customer");
+        });
+    }
+}
+
+
+/* ================= VIEW SWITCH ================= */
+function applyView(type){
+    customerSection.style.display="none";
+    bookingSection.style.display="none";
+    busSection.style.display="none";
+
+    if(type==="customers") customerSection.style.display="block";
+    if(type==="bookings") bookingSection.style.display="block";
+    if(type==="buses") busSection.style.display="block";
+}
+</script>
+
+</body>
+</html>

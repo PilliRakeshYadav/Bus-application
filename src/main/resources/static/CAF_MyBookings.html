@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>My Bookings - CAF Bus</title>
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #f4f6f8;
+}
+.header {
+    background:#d84e55;
+    color:white;
+    padding:15px;
+    text-align:center;
+    font-size:22px;
+}
+.container {
+    width:90%;
+    max-width:1000px;
+    margin:30px auto;
+}
+.card {
+    background:white;
+    padding:18px;
+    margin-bottom:15px;
+    border-radius:6px;
+    box-shadow:0 6px 18px rgba(0,0,0,0.2);
+}
+.route {
+    font-size:18px;
+    font-weight:bold;
+}
+.time {
+    color:#555;
+}
+.seats {
+    color:green;
+    font-weight:bold;
+}
+.message {
+    text-align:center;
+    font-size:18px;
+    color:#d84e55;
+    margin-top:20px;
+}
+</style>
+</head>
+<body>
+<div class="header">My Bookings</div>
+<div class="container" id="bookingList"></div>
+<script>
+const email = localStorage.getItem("email"); // ✅ stored as 'email'
+
+if (!email) {
+    alert("Please login first");
+    window.location.href = "CAF_Login.html";
+}
+
+// ✅ If backend uses @RequestParam String email
+fetch(`http://localhost:8080/api/mybookings?email=${email}`)
+// ✅ If backend uses @GetMapping("/{email}") then use:
+// fetch(`http://localhost:8080/api/mybookings/${email}`)
+.then(res => res.json())
+.then(data => {
+    const list = document.getElementById("bookingList");
+    list.innerHTML = "";
+
+    if (data.message) {
+        list.innerHTML = `<p class="message">${data.message}</p>`;
+        return;
+    }
+
+    if (!Array.isArray(data) || data.length === 0) {
+        list.innerHTML = `<p class="message">No bookings found</p>`;
+        return;
+    }
+
+    data.forEach(b => {
+        const date = b.travelDate ? new Date(b.travelDate).toLocaleDateString() : "-";
+        list.innerHTML += `
+        <div class="card">
+            <div class="route">Bus No: ${b.busNo}</div>
+            <div>Route: ${b.route ?? "-"}</div>
+            <div class="time">&#128197; Date: ${date}</div>
+            <div>&#128186; Seat: <span class="seats">${b.seatNo}</span></div>
+            <div>&#128176; Price: &#8377;${b.seatPrice ?? "-"}</div>
+            <div>&#128100; Name: ${b.customerName ?? "-"}</div>
+            <div>&#128241; Mobile: ${b.mobileNo ?? "-"}</div>
+            <div>&#128652; Travels: ${b.travels ?? "-"}</div>
+        </div>`;
+    });
+})
+.catch(err => {
+    console.error(err);
+    alert("Failed to load bookings: " + err.message);
+});
+</script>
+</body>
+</html>
